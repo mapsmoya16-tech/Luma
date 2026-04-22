@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, user-scalable=0">
+  <title>Aura | Pain & Emotion Tracker</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Main Screens -->
+    <main id="main-content">
+      
+      <!-- HOME SCREEN -->
+      <section id="home-screen" class="screen active">
+        <header class="top-header">
+          <h1>Today</h1>
+        </header>
+
+        <!-- Horizontal Calendar -->
+        <div class="calendar-container">
+          <div class="calendar-track" id="calendar-track">
+            <!-- JS populated days go here -->
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>Summary</h2>
+        </div>
+
+        <div id="daily-summary" class="summary-container">
+          <!-- JS populated summary cards or empty state -->
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="ph ph-wind"></i>
+            </div>
+            <p>No episodes logged for this day.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- INSIGHTS SCREEN -->
+      <section id="insights-screen" class="screen">
+        <header class="top-header">
+          <h1>Insights</h1>
+        </header>
+
+        <div class="insights-scroll">
+          <div class="card smart-insight-card">
+            <h3><i class="ph ph-sparkle text-primary"></i> Patterns</h3>
+            <p id="smart-pattern-text">Log more data to discover patterns between your pain and emotions.</p>
+          </div>
+
+          <div class="card chart-card">
+            <h3>Pain Intensity</h3>
+            <div class="chart-container">
+              <canvas id="intensityChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <h3>Emotions Frequency</h3>
+            <div class="chart-container">
+              <canvas id="emotionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FAB Track Button -->
+    <button id="track-fab" class="fab">
+      <i class="ph ph-plus"></i>
+      <span>Track</span>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="home-screen">
+        <i class="ph ph-calendar-blank"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-target="insights-screen">
+        <i class="ph ph-chart-line-up"></i>
+        <span>Insights</span>
+      </button>
+    </nav>
+    
+    <!-- TRACKING MODAL (Full Screen) -->
+    <div id="track-modal" class="modal">
+      <div class="modal-header">
+        <button id="close-modal" class="icon-btn">
+          <i class="ph ph-x"></i>
+        </button>
+        <span class="step-indicator">Step <span id="current-step-num">1</span> of 5</span>
+        <div style="width:24px"></div> 
+      </div>
+      
+      <div class="modal-body">
+        
+        <!-- STEP 1: LOCATION -->
+        <div class="step-pane active" id="step-1">
+          <h2>Where does it hurt?</h2>
+          <div class="location-tabs">
+            <button class="tab-btn active" data-loc="upper">Upper Body</button>
+            <button class="tab-btn" data-loc="lower">Lower Body</button>
+          </div>
+          
+          <div class="list-options-container" id="upper-options">
+            <div class="location-group">
+              <h3>Head & Face</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Head (general)">Head</button>
+                <button class="chip-btn" data-val="Forehead">Forehead</button>
+                <button class="chip-btn" data-val="Temples">Temples</button>
+                <button class="chip-btn" data-val="Eyes">Eyes</button>
+                <button class="chip-btn" data-val="Behind the eyes">Behind the eyes</button>
+                <button class="chip-btn" data-val="Jaw">Jaw</button>
+                <button class="chip-btn" data-val="Teeth">Teeth</button>
+                <button class="chip-btn" data-val="Ears">Ears</button>
+                <button class="chip-btn" data-val="Face (general)">Face</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Neck</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Front of neck">Front of neck</button>
+                <button class="chip-btn" data-val="Back of neck (nape)">Back of neck</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Upper Torso</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Chest">Chest</button>
+                <button class="chip-btn" data-val="Ribs">Ribs</button>
+                <button class="chip-btn" data-val="Upper back">Upper back</button>
+                <button class="chip-btn" data-val="Shoulders">Shoulders</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Arms</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Upper arm">Upper arm</button>
+                <button class="chip-btn" data-val="Elbow">Elbow</button>
+                <button class="chip-btn" data-val="Forearm">Forearm</button>
+                <button class="chip-btn" data-val="Wrist">Wrist</button>
+                <button class="chip-btn" data-val="Hand">Hand</button>
+                <button class="chip-btn" data-val="Fingers">Fingers</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="list-options-container hidden" id="lower-options">
+            <div class="location-group">
+              <h3>Abdomen & Core</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Abdomen (general)">Abdomen</button>
+                <button class="chip-btn" data-val="Stomach">Stomach</button>
+                <button class="chip-btn" data-val="Lower abdomen">Lower abdomen</button>
+                <button class="chip-btn" data-val="Sides (flanks)">Sides</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Lower Back</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Lower back">Lower back</button>
+                <button class="chip-btn" data-val="Lumbar area">Lumbar area</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Pelvic Area</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Pelvis">Pelvis</button>
+                <button class="chip-btn" data-val="Hips">Hips</button>
+                <button class="chip-btn" data-val="Pelvic area">Pelvic area</button>
+                <button class="chip-btn" data-val="Menstrual area">Menstrual area</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Legs</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Thigh">Thigh</button>
+                <button class="chip-btn" data-val="Knee">Knee</button>
+                <button class="chip-btn" data-val="Calf">Calf</button>
+                <button class="chip-btn" data-val="Shin">Shin</button>
+              </div>
+            </div>
+            <div class="location-group">
+              <h3>Feet</h3>
+              <div class="chip-grid">
+                <button class="chip-btn" data-val="Ankle">Ankle</button>
+                <button class="chip-btn" data-val="Foot">Foot</button>
+                <button class="chip-btn" data-val="Heel">Heel</button>
+                <button class="chip-btn" data-val="Toes">Toes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: PAIN TYPE -->
+        <div class="step-pane" id="step-2">
+          <h2>How does it feel?</h2>
+          <div class="grid-options type-grid">
+            <button class="option-card" data-val="Sharp">Sharp</button>
+            <button class="option-card" data-val="Pressure">Pressure</button>
+            <button class="option-card" data-val="Burning">Burning</button>
+            <button class="option-card" data-val="Throbbing">Throbbing</button>
+            <button class="option-card" data-val="Tension">Tension</button>
+            <button class="option-card" data-val="Other">Other</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: INTENSITY -->
+        <div class="step-pane" id="step-3">
+          <h2>How intense is it?</h2>
+          <p class="subtitle">1 = Mild, 10 = Severe</p>
+          <div class="intensity-grid">
+            <button class="circle-btn" data-val="1">1</button>
+            <button class="circle-btn" data-val="2">2</button>
+            <button class="circle-btn" data-val="3">3</button>
+            <button class="circle-btn" data-val="4">4</button>
+            <button class="circle-btn" data-val="5">5</button>
+            <button class="circle-btn" data-val="6">6</button>
+            <button class="circle-btn" data-val="7">7</button>
+            <button class="circle-btn" data-val="8">8</button>
+            <button class="circle-btn" data-val="9">9</button>
+            <button class="circle-btn" data-val="10">10</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: DURATION -->
+        <div class="step-pane" id="step-4">
+          <h2>How long has it lasted?</h2>
+          <div class="list-options">
+            <button class="list-btn" data-val="< 30 min">Less than 30 min</button>
+            <button class="list-btn" data-val="30m - 1h">30 min - 1 hour</button>
+            <button class="list-btn" data-val="1h - 3h">1 - 3 hours</button>
+            <button class="list-btn" data-val="> 3h">More than 3 hours</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: EMOTION -->
+        <div class="step-pane" id="step-5">
+          <h2>How are you feeling?</h2>
+          <div class="grid-options emotion-grid">
+            <button class="option-card emotion-card" data-val="Stress">
+              <span class="emoji">😖</span> <span>Stress</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Anxiety">
+              <span class="emoji">😰</span> <span>Anxiety</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Sadness">
+              <span class="emoji">😢</span> <span>Sadness</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Anger">
+              <span class="emoji">😡</span> <span>Anger</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Fatigue">
+              <span class="emoji">🥱</span> <span>Fatigue</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Neutral">
+              <span class="emoji">😐</span> <span>Neutral</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Calm">
+              <span class="emoji">😌</span> <span>Calm</span>
+            </button>
+            <button class="option-card emotion-card" data-val="Happy">
+              <span class="emoji">😊</span> <span>Happy</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- SUCCESS STATUS -->
+        <div class="step-pane" id="step-success">
+          <div class="success-content">
+            <div class="success-icon">
+              <i class="ph ph-check-circle"></i>
+            </div>
+            <h2>Recorded successfully</h2>
+            <p>Your entry has been saved.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button id="prev-btn" class="btn secondary hidden">Back</button>
+        <button id="next-btn" class="btn primary" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
